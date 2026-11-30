@@ -6,14 +6,13 @@ from django.utils.html import escape
 
 BARES = [
     {"id": 1, "nombre": "Casa Felipe", "barrio": "La Viña",
-     "especialidad": "tortillitas de camarones", "precio": 18},
+     "especialidad": "tortillitas de camarones", "precio": 18, "fundado": 1950},
     {"id": 2, "nombre": "El Faro", "barrio": "El Pópulo",
-     "especialidad": "choco frito", "precio": 30},
+     "especialidad": "choco frito", "precio": 30, "fundado": 1964},
     {"id": 3, "nombre": "Bar Cañailla", "barrio": "La Viña",
-     "especialidad": "cañailla", "precio": 22},
-     {"id": 4, "nombre": "<b>Bar</b> Inventado", "barrio": "La Viña",
-     "especialidad": "nada", "precio": 0},
+     "especialidad": "cañailla", "precio": 22, "fundado": 1985},
 ]
+
 
 def portada(request):
     return HttpResponse(
@@ -21,10 +20,23 @@ def portada(request):
         "<p>Guía de bares del casco antiguo. En obras.</p>"
     )
 
+def contar_por_barrio(bares):
+    conteo = {}
+    for bar in bares:
+        barrio = bar["barrio"]
+        conteo[barrio] = conteo.get(barrio, 0) + 1
+    return conteo
 
-def listado(request):
-    contexto = {"bares": BARES}
-    return render(request, "bares/listado.html", contexto)
+
+def portada(request):
+    contexto = {
+        "bares": BARES,
+        "conteo": contar_por_barrio(BARES),
+    }
+    return render(request, "bares/portada.html", contexto)
+
+def portada(request):
+    return render(request, "bares/portada.html", {"bares": BARES})
 
 
 def detalle(request, pk):
